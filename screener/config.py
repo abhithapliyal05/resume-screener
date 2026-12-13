@@ -18,6 +18,8 @@ class Settings(BaseSettings):
     embedding_model: str = "BAAI/bge-small-en-v1.5"
     database_path: str = "screener.db"
     llm_cache_enabled: bool = True
+    # Free tier allows 15 a minute; stay just under it. 0 disables pacing.
+    llm_requests_per_minute: int = 14
 
     # Scoring constants from the brief, kept here so they are visible in one place.
     weight_must: int = 3

@@ -10,8 +10,10 @@ The noise-floor test turns the cache off.
 import hashlib
 import json
 import sqlite3
+import threading
 import time
 from collections.abc import Callable
+from functools import lru_cache
 from typing import Protocol
 
 from pydantic import BaseModel
@@ -28,13 +30,31 @@ class LLMClient(Protocol):
 
 
 class GeminiClient:
-    def __init__(self, api_key: str, model: str, max_attempts: int = 6, sleep: Callable[[float], None] = time.sleep):
+    def __init__(
+        self,
+        api_key: str,
+        model: str,
+        max_attempts: int = 6,
+        sleep: Callable[[float], None] = time.sleep,
+        requests_per_minute: int = 0,
+    ):
         from google import genai
 
         self.model = model
         self._client = genai.Client(api_key=api_key)
         self._max_attempts = max_attempts
         self._sleep = sleep
+        self._min_interval = 60 / requests_per_minute if requests_per_minute else 0.0
+        self._next_call = 0.0
+        self._pace_lock = threading.Lock()
+
+    def _pace(self) -> None:
+        """Space calls evenly, so the per-minute limit is not hit in the first place."""
+        with self._pace_lock:
+            wait = self._next_call - time.monotonic()
+            if wait > 0:
+                self._sleep(wait)
+            self._next_call = time.monotonic() + self._min_interval
 
     def generate(self, system: str, prompt: str, schema: type[BaseModel]) -> str:
         import httpx
@@ -47,6 +67,7 @@ class GeminiClient:
             response_json_schema=schema.model_json_schema(),
         )
         for attempt in range(1, self._max_attempts + 1):
+            self._pace()
             try:
                 response = self._client.models.generate_content(model=self.model, contents=prompt, config=config)
                 return response.text or ""
@@ -63,7 +84,9 @@ class GeminiClient:
 
 
 class CachedLLM:
-    def __init__(self, inner: LLMClient, db_path: str):
+    def __init__(self, inner: LLMClient, db_path: str, namespace: str = ""):
+        """A namespace gives a separate set of answers: the noise test uses one per run."""
+        self.namespace = namespace
         self.inner = inner
         self.model = inner.model
         self._db_path = db_path
@@ -76,7 +99,10 @@ class CachedLLM:
         return sqlite3.connect(self._db_path)
 
     def _key(self, system: str, prompt: str, schema: type[BaseModel]) -> str:
-        blob = json.dumps([self.model, system, prompt, schema.model_json_schema()], sort_keys=True)
+        parts = [self.model, system, prompt, schema.model_json_schema()]
+        if self.namespace:
+            parts.append(self.namespace)
+        blob = json.dumps(parts, sort_keys=True)
         return hashlib.sha256(blob.encode("utf-8")).hexdigest()
 
     def generate(self, system: str, prompt: str, schema: type[BaseModel]) -> str:
@@ -115,10 +141,16 @@ class FakeLLM:
         return self._respond(system, prompt, schema)
 
 
+@lru_cache
+def _gemini(api_key: str, model: str, requests_per_minute: int) -> GeminiClient:
+    # One shared client, so pacing applies across all API requests.
+    return GeminiClient(api_key, model, requests_per_minute=requests_per_minute)
+
+
 def build_llm(settings) -> LLMClient:
     if not settings.gemini_api_key:
         raise RuntimeError("GEMINI_API_KEY is not set. Put it in .env (see .env.example).")
-    client: LLMClient = GeminiClient(settings.gemini_api_key, settings.gemini_model)
+    client: LLMClient = _gemini(settings.gemini_api_key, settings.gemini_model, settings.llm_requests_per_minute)
     if settings.llm_cache_enabled:
         client = CachedLLM(client, settings.database_path)
     return client

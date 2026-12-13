@@ -40,6 +40,14 @@ python -m screener.cli data/samples/job.txt data/samples/strong.pdf data/samples
 
 The first run downloads the embedding model from Hugging Face.
 
+## Evaluate
+
+```powershell
+python -m eval.run
+```
+
+Writes `eval/results/results.md`. On the free tier (500 requests a day) the full run takes about three days: run the same command again each day and finished work is replayed from the cache.
+
 ## Test
 
 ```powershell
