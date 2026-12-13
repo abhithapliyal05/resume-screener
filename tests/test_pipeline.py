@@ -123,3 +123,12 @@ def test_cache_returns_stored_answer_and_skips_invalid_ones(tmp_path):
     first = cached.generate("s", "p", _JudgeOutput)
     assert cached.generate("s", "p", _JudgeOutput) == first
     assert len(inner.calls) == 2
+
+
+def test_judge_sees_the_whole_resume_unless_retrieval_is_on():
+    lines = lines_from_text("\n".join(f"line number {i}" for i in range(1, 13)))
+    for use_retrieval, expected in ((False, 12), (True, 5)):
+        llm = FakeLLM(lambda *_: answer("missing"))
+        screen(lines, [PY], llm, WordEmbedder(), Settings(_env_file=None, use_retrieval=use_retrieval))
+        shown = llm.calls[0][1].split("<resume_lines>\n")[1].split("\n</resume_lines>")[0]
+        assert len(shown.split("\n")) == expected

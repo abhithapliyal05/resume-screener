@@ -64,8 +64,8 @@ def test_evaluation_runs_every_stage_offline(tmp_path):
     report = evaluation.report()
     assert "not run yet" not in report and "pending" not in report
     # The fake baseline favours "she", and the report must show it.
-    assert "| baseline | pronoun | 10.00 | 10.00" in report
-    assert "| redacted | pronoun | 0.00 | 0.00" in report
+    assert "| Baseline (one prompt) | pronoun | 10.00 | 10.00" in report
+    assert "| Retrieval, redaction on | pronoun | 0.00 | 0.00" in report
 
 
 def test_noise_runs_are_cached_separately(tmp_path):

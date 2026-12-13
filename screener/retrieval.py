@@ -1,4 +1,7 @@
-"""Step 4: for each requirement, pick the resume lines most likely to be evidence.
+"""Optional step 4: for each requirement, pick the resume lines most likely to be evidence.
+
+Off by default (Settings.use_retrieval): the evaluation measured better ranking
+without it on one-page resumes. It is kept for comparison and for longer input.
 
 A single resume line ("Python, SQL") carries little context, so each line is
 embedded together with its neighbours. The result is still individual line IDs,
@@ -24,12 +27,17 @@ class Embedder(Protocol):
 
 
 class SentenceTransformerEmbedder:
-    def __init__(self, model_name: str):
-        from sentence_transformers import SentenceTransformer
+    """Loads the model on first use, so nothing is loaded while retrieval is off."""
 
-        self._model = SentenceTransformer(model_name)
+    def __init__(self, model_name: str):
+        self._model_name = model_name
+        self._model = None
 
     def encode(self, texts: list[str]) -> np.ndarray:
+        if self._model is None:
+            from sentence_transformers import SentenceTransformer
+
+            self._model = SentenceTransformer(self._model_name)
         return self._model.encode(texts, normalize_embeddings=True, show_progress_bar=False)
 
 

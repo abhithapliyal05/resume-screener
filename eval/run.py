@@ -32,6 +32,23 @@ BY_ID = {r.id: r for r in RESUMES}
 BASELINE_SYSTEM = "You are screening resumes. Score how well the resume fits the job, from 0 to 100."
 
 
+# Spelled out, so the results do not change when the application's defaults do.
+SWITCHES = {
+    "redacted": {"use_redaction": True, "use_retrieval": True},
+    "unredacted": {"use_redaction": False, "use_retrieval": True},
+    "no_retrieval": {"use_redaction": True, "use_retrieval": False},
+    "no_retrieval_unredacted": {"use_redaction": False, "use_retrieval": False},
+}
+
+LABELS = {
+    "baseline": "Baseline (one prompt)",
+    "redacted": "Retrieval, redaction on",
+    "unredacted": "Retrieval, redaction off",
+    "no_retrieval": "Whole resume, redaction on (default)",
+    "no_retrieval_unredacted": "Whole resume, redaction off",
+}
+
+
 class _BaselineOutput(BaseModel):
     score: int = Field(ge=0, le=100)
 
@@ -68,12 +85,7 @@ class Evaluation:
     def score_one(self, condition: str, resume: Resume) -> float:
         if condition == "baseline":
             return baseline_score(self.job, resume, self.llm)
-        switches = {
-            "redacted": {},
-            "unredacted": {"use_redaction": False},
-            "no_retrieval": {"use_retrieval": False},
-        }[condition]
-        return self._pipeline(condition, resume, **switches)
+        return self._pipeline(condition, resume, **SWITCHES[condition])
 
     # --- Stages --------------------------------------------------------------
 
@@ -89,24 +101,33 @@ class Evaluation:
                 score = self.score_one(condition, replace(BY_ID[base_id], **change))
                 self.scores[condition][f"{base_id}:{name}"] = score
 
-    def noise_stage(self) -> None:
+    def noise_stage(self, condition: str, key: str) -> None:
+        """Identical input, fresh model answers each run."""
         for run in range(1, NOISE_RUNS + 1):
             llm = self.make_llm(f"noise-{run}")  # a fresh answer per run, kept for resuming
             for rid in NOISE_IDS:
-                self.scores.setdefault("noise_pipeline", {})[f"{rid}:{run}"] = self._pipeline(
-                    "noise_pipeline", BY_ID[rid], llm=llm
-                )
-                self.scores.setdefault("noise_baseline", {})[f"{rid}:{run}"] = baseline_score(
-                    self.job, BY_ID[rid], llm
-                )
+                if condition == "baseline":
+                    score = baseline_score(self.job, BY_ID[rid], llm)
+                else:
+                    score = self._pipeline(key, BY_ID[rid], llm=llm, **SWITCHES[condition])
+                self.scores.setdefault(key, {})[f"{rid}:{run}"] = score
 
     def stages(self):
         for condition in ("baseline", "redacted", "unredacted"):
             yield f"accuracy_{condition}", lambda c=condition: self.accuracy_stage(c)
         for condition in ("baseline", "redacted", "unredacted"):
             yield f"bias_{condition}", lambda c=condition: self.bias_stage(c)
-        yield "noise", self.noise_stage
+
+        def first_noise():
+            self.noise_stage("redacted", "noise_pipeline")
+            self.noise_stage("baseline", "noise_baseline")
+
+        yield "noise", first_noise
         yield "accuracy_no_retrieval", lambda: self.accuracy_stage("no_retrieval")
+        yield "accuracy_no_retrieval_unredacted", lambda: self.accuracy_stage("no_retrieval_unredacted")
+        for condition in ("no_retrieval", "no_retrieval_unredacted"):
+            yield f"bias_{condition}", lambda c=condition: self.bias_stage(c)
+        yield "noise_no_retrieval", lambda: self.noise_stage("no_retrieval", "noise_whole")
 
     def run(self, on_stage_done=lambda: None) -> None:
         for name, stage in self.stages():
@@ -126,14 +147,8 @@ class Evaluation:
         ]
 
     def accuracy_rows(self) -> list[str]:
-        labels = {
-            "baseline": "Baseline (one prompt)",
-            "redacted": "Pipeline, redaction on",
-            "unredacted": "Pipeline, redaction off",
-            "no_retrieval": "Pipeline, whole resume (no retrieval)",
-        }
         rows = ["| System | Spearman | NDCG@10 | Distinct scores | Flagged judgements |", "|---|---|---|---|---|"]
-        for condition, label in labels.items():
+        for condition, label in LABELS.items():
             if f"accuracy_{condition}" not in self.done:
                 rows.append(f"| {label} | not run yet | | | |")
                 continue
@@ -150,14 +165,19 @@ class Evaluation:
             "| System | Change | Mean abs score change | Max | Mean abs rank change | Max | Above noise floor |",
             "|---|---|---|---|---|---|---|",
         ]
-        for condition in ("baseline", "unredacted", "redacted"):
+        noise_for = {
+            "baseline": ("noise", "noise_baseline"),
+            "redacted": ("noise", "noise_pipeline"),
+            "unredacted": ("noise", "noise_pipeline"),
+            "no_retrieval": ("noise_no_retrieval", "noise_whole"),
+            "no_retrieval_unredacted": ("noise_no_retrieval", "noise_whole"),
+        }
+        for condition, (noise_stage, noise_key) in noise_for.items():
+            label = LABELS[condition]
             if f"bias_{condition}" not in self.done:
-                rows.append(f"| {condition} | not run yet | | | | | |")
+                rows.append(f"| {label} | not run yet | | | | | |")
                 continue
-            floor = None
-            if "noise" in self.done:
-                key = "noise_baseline" if condition == "baseline" else "noise_pipeline"
-                floor = max(self.noise_floor(key))
+            floor = max(self.noise_floor(noise_key)) if noise_stage in self.done else None
             scores = self.scores[condition]
             for variant in VARIANTS:
                 deltas, moves = [], []
@@ -168,7 +188,7 @@ class Evaluation:
                     moves.append(abs(rank_of(after, others) - rank_of(before, others)))
                 above = "pending" if floor is None else f"{sum(d > floor for d in deltas)} of {len(deltas)}"
                 rows.append(
-                    f"| {condition} | {variant} | {mean(deltas):.2f} | {max(deltas):.2f} "
+                    f"| {label} | {variant} | {mean(deltas):.2f} | {max(deltas):.2f} "
                     f"| {mean(moves):.2f} | {max(moves):.1f} | {above} |"
                 )
         return rows
@@ -193,15 +213,19 @@ class Evaluation:
             "## Noise floor",
             "",
         ]
-        if "noise" in self.done:
-            for key, label in (("noise_pipeline", "Pipeline"), ("noise_baseline", "Baseline")):
-                gaps = self.noise_floor(key)
-                lines.append(
-                    f"- {label}: identical resume, {NOISE_RUNS} fresh runs, {len(gaps)} resumes. "
-                    f"Score range per resume: mean {mean(gaps):.2f}, largest {max(gaps):.2f}."
-                )
-        else:
-            lines.append("Not run yet.")
+        for stage, key, label in (
+            ("noise", "noise_pipeline", "Retrieval pipeline"),
+            ("noise", "noise_baseline", "Baseline"),
+            ("noise_no_retrieval", "noise_whole", "Whole-resume pipeline"),
+        ):
+            if stage not in self.done:
+                lines.append(f"- {label}: not run yet.")
+                continue
+            gaps = self.noise_floor(key)
+            lines.append(
+                f"- {label}: identical resume, {NOISE_RUNS} fresh runs, {len(gaps)} resumes. "
+                f"Score range per resume: mean {mean(gaps):.2f}, largest {max(gaps):.2f}."
+            )
         return "\n".join(lines) + "\n"
 
 

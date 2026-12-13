@@ -25,6 +25,9 @@ class Settings(BaseSettings):
     weight_must: int = 3
     weight_nice: int = 1
     retrieve_top_k: int = 5
+    # Off by default: on these short resumes, judging the whole resume ranked
+    # better than judging the top lines (see eval/results/results.md).
+    use_retrieval: bool = False
 
 
 @lru_cache

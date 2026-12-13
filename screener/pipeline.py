@@ -1,7 +1,7 @@
 """The straight line from resume lines to a scored evidence table.
 
-The two switches exist for the evaluation: redaction off (bias comparison) and
-retrieval off (retrieval check).
+The two switches exist for the evaluation: redaction on or off (bias comparison)
+and retrieval on or off (retrieval check).
 """
 
 from dataclasses import dataclass
@@ -29,8 +29,10 @@ def screen(
     embedder: Embedder,
     settings: Settings,
     use_redaction: bool = True,
-    use_retrieval: bool = True,
+    use_retrieval: bool | None = None,
 ) -> ScreeningResult:
+    if use_retrieval is None:
+        use_retrieval = settings.use_retrieval
     if use_redaction:
         lines = redact_lines(lines).lines
     index = LineIndex(lines, embedder) if use_retrieval else None
