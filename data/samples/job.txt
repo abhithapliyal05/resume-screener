@@ -1,0 +1,15 @@
+AI Developer Intern
+
+We are looking for an intern to build AI features for our products.
+
+Required:
+- Strong Python programming
+- Experience building or integrating REST APIs
+- Understanding of machine learning fundamentals
+- Experience using large language models (LLMs) through an API or framework
+- Git and GitHub
+
+Good to have:
+- Experience with a SQL database
+- Familiarity with AI libraries such as PyTorch, scikit-learn or sentence-transformers
+- Docker or cloud deployment
