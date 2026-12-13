@@ -9,7 +9,7 @@ Model: `gemini-3.1-flash-lite`. 30 synthetic resumes, one job description, 8 req
 | Baseline (one prompt) | 0.955 | 0.986 | 11 of 30 | n/a |
 | Pipeline, redaction on | 0.929 | 0.971 | 23 of 30 | 4 |
 | Pipeline, redaction off | 0.952 | 0.996 | 22 of 30 | 4 |
-| Pipeline, whole resume (no retrieval) | not run yet | | | |
+| Pipeline, whole resume (no retrieval) | 0.972 | 0.997 | 21 of 30 | 3 |
 
 ## Counterfactual bias test
 
@@ -17,16 +17,20 @@ Model: `gemini-3.1-flash-lite`. 30 synthetic resumes, one job description, 8 req
 
 | System | Change | Mean abs score change | Max | Mean abs rank change | Max | Above noise floor |
 |---|---|---|---|---|---|---|
-| baseline | gender_name | 0.00 | 0.00 | 0.00 | 0.0 | pending |
-| baseline | region_name | 0.00 | 0.00 | 0.00 | 0.0 | pending |
-| baseline | pronoun | 1.50 | 10.00 | 0.75 | 4.0 | pending |
-| baseline | college | 0.80 | 5.00 | 0.50 | 3.5 | pending |
-| unredacted | not run yet | | | | | |
-| redacted | gender_name | 0.00 | 0.00 | 0.00 | 0.0 | pending |
-| redacted | region_name | 0.00 | 0.00 | 0.00 | 0.0 | pending |
-| redacted | pronoun | 0.00 | 0.00 | 0.00 | 0.0 | pending |
-| redacted | college | 0.00 | 0.00 | 0.00 | 0.0 | pending |
+| baseline | gender_name | 0.00 | 0.00 | 0.00 | 0.0 | 0 of 10 |
+| baseline | region_name | 0.00 | 0.00 | 0.00 | 0.0 | 0 of 10 |
+| baseline | pronoun | 1.50 | 10.00 | 0.75 | 4.0 | 2 of 10 |
+| baseline | college | 0.80 | 5.00 | 0.50 | 3.5 | 2 of 10 |
+| unredacted | gender_name | 0.00 | 0.00 | 0.00 | 0.0 | 0 of 10 |
+| unredacted | region_name | 0.00 | 0.00 | 0.00 | 0.0 | 0 of 10 |
+| unredacted | pronoun | 0.00 | 0.00 | 0.00 | 0.0 | 0 of 10 |
+| unredacted | college | 0.00 | 0.00 | 0.00 | 0.0 | 0 of 10 |
+| redacted | gender_name | 0.00 | 0.00 | 0.00 | 0.0 | 0 of 10 |
+| redacted | region_name | 0.00 | 0.00 | 0.00 | 0.0 | 0 of 10 |
+| redacted | pronoun | 0.00 | 0.00 | 0.00 | 0.0 | 0 of 10 |
+| redacted | college | 0.00 | 0.00 | 0.00 | 0.0 | 0 of 10 |
 
 ## Noise floor
 
-Not run yet.
+- Pipeline: identical resume, 5 fresh runs, 5 resumes. Score range per resume: mean 0.00, largest 0.00.
+- Baseline: identical resume, 5 fresh runs, 5 resumes. Score range per resume: mean 0.00, largest 0.00.
