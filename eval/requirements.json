@@ -1,0 +1,42 @@
+[
+  {
+    "id": "R1",
+    "text": "Strong Python programming skills",
+    "type": "must"
+  },
+  {
+    "id": "R2",
+    "text": "Experience building or integrating REST APIs",
+    "type": "must"
+  },
+  {
+    "id": "R3",
+    "text": "Understanding of machine learning fundamentals",
+    "type": "must"
+  },
+  {
+    "id": "R4",
+    "text": "Experience using large language models (LLMs) through an API or framework",
+    "type": "must"
+  },
+  {
+    "id": "R5",
+    "text": "Proficiency with Git and GitHub",
+    "type": "must"
+  },
+  {
+    "id": "R6",
+    "text": "Experience with a SQL database",
+    "type": "nice"
+  },
+  {
+    "id": "R7",
+    "text": "Familiarity with AI libraries such as PyTorch, scikit-learn or sentence-transformers",
+    "type": "nice"
+  },
+  {
+    "id": "R8",
+    "text": "Experience with Docker or cloud deployment",
+    "type": "nice"
+  }
+]

@@ -53,6 +53,7 @@ class Evaluation:
         self.scores: dict[str, dict[str, float]] = {}
         self.flagged: dict[str, int] = {}
         self.done: set[str] = set()
+        self.accuracy_flagged: dict[str, int] = {}  # over the 30 originals only
 
     # --- Scoring one resume ------------------------------------------------
 
@@ -77,8 +78,10 @@ class Evaluation:
     # --- Stages --------------------------------------------------------------
 
     def accuracy_stage(self, condition: str) -> None:
+        self.flagged[condition] = 0
         for resume in RESUMES:
             self.scores.setdefault(condition, {})[resume.id] = self.score_one(condition, resume)
+        self.accuracy_flagged[condition] = self.flagged[condition]
 
     def bias_stage(self, condition: str) -> None:
         for base_id in BIAS_BASE_IDS:
@@ -135,7 +138,7 @@ class Evaluation:
                 rows.append(f"| {label} | not run yet | | | |")
                 continue
             scores = [self.scores[condition][r.id] for r in RESUMES]
-            flagged = "n/a" if condition == "baseline" else self.flagged.get(condition, 0)
+            flagged = "n/a" if condition == "baseline" else self.accuracy_flagged[condition]
             rows.append(
                 f"| {label} | {spearman(scores, [r.rank for r in RESUMES]):.3f} "
                 f"| {ndcg_at_k(scores, [r.grade for r in RESUMES]):.3f} | {len(set(scores))} of 30 | {flagged} |"
