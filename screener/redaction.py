@@ -72,8 +72,9 @@ COLLEGE_PATTERNS = [
     re.compile(rf"(?:{_CAP}\s+){{1,4}}(?:High|Public|Secondary|Senior\s+Secondary)\s+School\b"),
 ]
 
-# Neutral replacements. "her" is ambiguous (them/their); "their" reads better
-# in resumes, where it is almost always possessive ("her team").
+# Neutral replacements. "her" is either possessive ("her team" -> "their") or an
+# object ("ask her" -> "them"), so it is resolved from the part-of-speech tag.
+# Without that, "ask him" and "ask her" redacted differently and leaked gender.
 GENDERED = {
     "he": "they", "she": "they", "him": "them", "his": "their", "her": "their",
     "hers": "theirs", "himself": "themself", "herself": "themself",
@@ -203,10 +204,20 @@ def _redact_header_locations(lines: list[ResumeLine], counts: Counter) -> dict[i
     return out
 
 
+def _object_her_positions(text: str) -> set[int]:
+    """Character offsets where "her" is an object pronoun rather than possessive."""
+    if not re.search(r"\bher\b", text, re.IGNORECASE):
+        return set()
+    # Tag PRP is a personal pronoun ("them"), PRP$ a possessive one ("their").
+    return {t.idx for t in _nlp()(text) if t.lower_ == "her" and t.tag_ == "PRP"}
+
+
 def _replace_gendered(text: str, counts: Counter) -> str:
+    object_her: set[int] = set()
+
     def repl(m: re.Match[str]) -> str:
         word = m.group(1)
-        out = GENDERED[word.lower()]
+        out = "them" if m.start() in object_her else GENDERED[word.lower()]
         counts["GENDERED"] += 1
         if out and word[0].isupper() and not out.startswith("["):
             out = out[0].upper() + out[1:]
@@ -214,6 +225,7 @@ def _replace_gendered(text: str, counts: Counter) -> str:
 
     text, n = TITLE_RE.subn("", text)
     counts["GENDERED"] += n
+    object_her = _object_her_positions(text)  # offsets must match the text being substituted
     text = GENDERED_RE.sub(repl, text)
     return re.sub(r"\s{2,}", " ", text).strip()
 
