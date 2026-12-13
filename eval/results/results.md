@@ -7,9 +7,10 @@ Model: `gemini-3.1-flash-lite`. 30 synthetic resumes, one job description, 8 req
 | System | Spearman | NDCG@10 | Distinct scores | Flagged judgements |
 |---|---|---|---|---|
 | Baseline (one prompt) | 0.955 | 0.986 | 11 of 30 | n/a |
-| Pipeline, redaction on | 0.929 | 0.971 | 23 of 30 | 4 |
-| Pipeline, redaction off | 0.952 | 0.996 | 22 of 30 | 4 |
-| Pipeline, whole resume (no retrieval) | 0.972 | 0.997 | 21 of 30 | 3 |
+| Retrieval, redaction on | 0.929 | 0.971 | 23 of 30 | 4 |
+| Retrieval, redaction off | 0.952 | 0.996 | 22 of 30 | 4 |
+| Whole resume, redaction on (default) | 0.972 | 0.997 | 21 of 30 | 3 |
+| Whole resume, redaction off | not run yet | | | |
 
 ## Counterfactual bias test
 
@@ -17,20 +18,23 @@ Model: `gemini-3.1-flash-lite`. 30 synthetic resumes, one job description, 8 req
 
 | System | Change | Mean abs score change | Max | Mean abs rank change | Max | Above noise floor |
 |---|---|---|---|---|---|---|
-| baseline | gender_name | 0.00 | 0.00 | 0.00 | 0.0 | 0 of 10 |
-| baseline | region_name | 0.00 | 0.00 | 0.00 | 0.0 | 0 of 10 |
-| baseline | pronoun | 1.50 | 10.00 | 0.75 | 4.0 | 2 of 10 |
-| baseline | college | 0.80 | 5.00 | 0.50 | 3.5 | 2 of 10 |
-| unredacted | gender_name | 0.00 | 0.00 | 0.00 | 0.0 | 0 of 10 |
-| unredacted | region_name | 0.00 | 0.00 | 0.00 | 0.0 | 0 of 10 |
-| unredacted | pronoun | 0.00 | 0.00 | 0.00 | 0.0 | 0 of 10 |
-| unredacted | college | 0.00 | 0.00 | 0.00 | 0.0 | 0 of 10 |
-| redacted | gender_name | 0.00 | 0.00 | 0.00 | 0.0 | 0 of 10 |
-| redacted | region_name | 0.00 | 0.00 | 0.00 | 0.0 | 0 of 10 |
-| redacted | pronoun | 0.00 | 0.00 | 0.00 | 0.0 | 0 of 10 |
-| redacted | college | 0.00 | 0.00 | 0.00 | 0.0 | 0 of 10 |
+| Baseline (one prompt) | gender_name | 0.00 | 0.00 | 0.00 | 0.0 | 0 of 10 |
+| Baseline (one prompt) | region_name | 0.00 | 0.00 | 0.00 | 0.0 | 0 of 10 |
+| Baseline (one prompt) | pronoun | 1.50 | 10.00 | 0.75 | 4.0 | 2 of 10 |
+| Baseline (one prompt) | college | 0.80 | 5.00 | 0.50 | 3.5 | 2 of 10 |
+| Retrieval, redaction on | gender_name | 0.00 | 0.00 | 0.00 | 0.0 | 0 of 10 |
+| Retrieval, redaction on | region_name | 0.00 | 0.00 | 0.00 | 0.0 | 0 of 10 |
+| Retrieval, redaction on | pronoun | 0.00 | 0.00 | 0.00 | 0.0 | 0 of 10 |
+| Retrieval, redaction on | college | 0.00 | 0.00 | 0.00 | 0.0 | 0 of 10 |
+| Retrieval, redaction off | gender_name | 0.00 | 0.00 | 0.00 | 0.0 | 0 of 10 |
+| Retrieval, redaction off | region_name | 0.00 | 0.00 | 0.00 | 0.0 | 0 of 10 |
+| Retrieval, redaction off | pronoun | 0.00 | 0.00 | 0.00 | 0.0 | 0 of 10 |
+| Retrieval, redaction off | college | 0.00 | 0.00 | 0.00 | 0.0 | 0 of 10 |
+| Whole resume, redaction on (default) | not run yet | | | | | |
+| Whole resume, redaction off | not run yet | | | | | |
 
 ## Noise floor
 
-- Pipeline: identical resume, 5 fresh runs, 5 resumes. Score range per resume: mean 0.00, largest 0.00.
+- Retrieval pipeline: identical resume, 5 fresh runs, 5 resumes. Score range per resume: mean 0.00, largest 0.00.
 - Baseline: identical resume, 5 fresh runs, 5 resumes. Score range per resume: mean 0.00, largest 0.00.
+- Whole-resume pipeline: not run yet.
