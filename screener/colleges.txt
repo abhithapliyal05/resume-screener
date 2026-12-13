@@ -1,0 +1,39 @@
+# Institution names and acronyms that the generic patterns in redaction.py
+# would miss. One per line; matching is case-insensitive and on word boundaries.
+# Generic forms such as "University of X", "X University", "X Institute of
+# Technology" and "X College" are caught by patterns, so they need no entry here.
+IIT
+IITs
+NIT
+IIIT
+BITS Pilani
+BITS
+VIT
+VITAP
+SRM
+MIT
+Caltech
+CMU
+UCLA
+UC Berkeley
+NYU
+DTU
+NSUT
+IISc
+IIM
+Manipal
+Amity
+LPU
+KIIT
+PES
+RVCE
+COEP
+VJTI
+Jadavpur
+Anna University
+Oxford
+Cambridge
+Stanford
+Harvard
+Princeton
+Yale
