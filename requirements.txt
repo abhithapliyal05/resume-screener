@@ -1,0 +1,15 @@
+fastapi>=0.115
+uvicorn[standard]>=0.30
+pydantic>=2.7
+pydantic-settings>=2.3
+python-multipart>=0.0.9
+google-genai>=1.0
+pymupdf>=1.24
+spacy>=3.7
+sentence-transformers>=3.0
+numpy
+scipy
+streamlit>=1.36
+requests
+pytest>=8
+httpx>=0.27
