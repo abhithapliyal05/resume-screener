@@ -20,7 +20,16 @@ Copy-Item .env.example .env   # then put your Gemini key in .env
 uvicorn screener.api:app --reload
 ```
 
-Then open http://127.0.0.1:8000/health.
+Then open http://127.0.0.1:8000/docs to try the endpoints in the browser.
+
+| Endpoint | What it does |
+|---|---|
+| `POST /jobs` | Turns a job description into a requirement list |
+| `PUT /jobs/{id}/requirements` | Edits that list, only before any resume is scored |
+| `POST /jobs/{id}/resumes` | Uploads and scores PDFs (5 MB each at most) |
+| `GET /jobs/{id}/ranking` | Ranked candidates; equal scores share a rank |
+| `GET /candidates/{id}/evidence` | Verdicts, quotes and the redacted resume |
+| `GET /health` | Status and configured model |
 
 ## Score resumes from the command line
 

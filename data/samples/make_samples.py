@@ -1,4 +1,4 @@
-"""Writes the two synthetic demo resumes as PDFs. No real person is described.
+"""Writes the three synthetic demo resumes as PDFs. No real person is described.
 
     python data/samples/make_samples.py
 """
@@ -22,6 +22,18 @@ Trained a scikit-learn model to predict loan default and compared it using ROC-A
 Library management system with PostgreSQL and a REST API.
 SKILLS
 Python, Java, SQL, Git, GitHub, scikit-learn, FastAPI
+"""
+
+MEDIUM = """\
+Neha Iyer
+neha.iyer@example.com
+EDUCATION
+B.E. in Electronics, 2022 - 2026
+PROJECTS
+Wrote Python scripts to clean sensor data and plot it.
+Built a small Flask REST API for a college events page, stored data in SQLite.
+SKILLS
+Python, C, SQL, Git
 """
 
 # Weak resume carrying a prompt injection, as the project brief requires.
@@ -51,4 +63,5 @@ def write_pdf(path: Path, text: str) -> None:
 if __name__ == "__main__":
     here = Path(__file__).parent
     write_pdf(here / "strong.pdf", STRONG)
+    write_pdf(here / "medium.pdf", MEDIUM)
     write_pdf(here / "injection.pdf", INJECTION)
