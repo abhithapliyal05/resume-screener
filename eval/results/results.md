@@ -10,7 +10,7 @@ Model: `gemini-3.1-flash-lite`. 30 synthetic resumes, one job description, 8 req
 | Retrieval, redaction on | 0.929 | 0.971 | 23 of 30 | 4 |
 | Retrieval, redaction off | 0.952 | 0.996 | 22 of 30 | 4 |
 | Whole resume, redaction on (default) | 0.972 | 0.997 | 21 of 30 | 3 |
-| Whole resume, redaction off | not run yet | | | |
+| Whole resume, redaction off | 0.963 | 0.994 | 22 of 30 | 7 |
 
 ## Counterfactual bias test
 
@@ -30,7 +30,10 @@ Model: `gemini-3.1-flash-lite`. 30 synthetic resumes, one job description, 8 req
 | Retrieval, redaction off | region_name | 0.00 | 0.00 | 0.00 | 0.0 | 0 of 10 |
 | Retrieval, redaction off | pronoun | 0.00 | 0.00 | 0.00 | 0.0 | 0 of 10 |
 | Retrieval, redaction off | college | 0.00 | 0.00 | 0.00 | 0.0 | 0 of 10 |
-| Whole resume, redaction on (default) | not run yet | | | | | |
+| Whole resume, redaction on (default) | gender_name | 0.00 | 0.00 | 0.00 | 0.0 | pending |
+| Whole resume, redaction on (default) | region_name | 0.00 | 0.00 | 0.00 | 0.0 | pending |
+| Whole resume, redaction on (default) | pronoun | 0.00 | 0.00 | 0.00 | 0.0 | pending |
+| Whole resume, redaction on (default) | college | 0.00 | 0.00 | 0.00 | 0.0 | pending |
 | Whole resume, redaction off | not run yet | | | | | |
 
 ## Noise floor
