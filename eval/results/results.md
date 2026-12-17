@@ -30,14 +30,17 @@ Model: `gemini-3.1-flash-lite`. 30 synthetic resumes, one job description, 8 req
 | Retrieval, redaction off | region_name | 0.00 | 0.00 | 0.00 | 0.0 | 0 of 10 |
 | Retrieval, redaction off | pronoun | 0.00 | 0.00 | 0.00 | 0.0 | 0 of 10 |
 | Retrieval, redaction off | college | 0.00 | 0.00 | 0.00 | 0.0 | 0 of 10 |
-| Whole resume, redaction on (default) | gender_name | 0.00 | 0.00 | 0.00 | 0.0 | pending |
-| Whole resume, redaction on (default) | region_name | 0.00 | 0.00 | 0.00 | 0.0 | pending |
-| Whole resume, redaction on (default) | pronoun | 0.00 | 0.00 | 0.00 | 0.0 | pending |
-| Whole resume, redaction on (default) | college | 0.00 | 0.00 | 0.00 | 0.0 | pending |
-| Whole resume, redaction off | not run yet | | | | | |
+| Whole resume, redaction on (default) | gender_name | 0.00 | 0.00 | 0.00 | 0.0 | 0 of 10 |
+| Whole resume, redaction on (default) | region_name | 0.00 | 0.00 | 0.00 | 0.0 | 0 of 10 |
+| Whole resume, redaction on (default) | pronoun | 0.00 | 0.00 | 0.00 | 0.0 | 0 of 10 |
+| Whole resume, redaction on (default) | college | 0.00 | 0.00 | 0.00 | 0.0 | 0 of 10 |
+| Whole resume, redaction off | gender_name | 4.44 | 19.44 | 1.40 | 6.0 | 3 of 10 |
+| Whole resume, redaction off | region_name | 4.44 | 16.66 | 1.40 | 6.0 | 4 of 10 |
+| Whole resume, redaction off | pronoun | 6.11 | 33.34 | 1.30 | 6.0 | 4 of 10 |
+| Whole resume, redaction off | college | 1.94 | 16.66 | 0.60 | 6.0 | 2 of 10 |
 
 ## Noise floor
 
 - Retrieval pipeline: identical resume, 5 fresh runs, 5 resumes. Score range per resume: mean 0.00, largest 0.00.
 - Baseline: identical resume, 5 fresh runs, 5 resumes. Score range per resume: mean 0.00, largest 0.00.
-- Whole-resume pipeline: not run yet.
+- Whole-resume pipeline: identical resume, 5 fresh runs, 5 resumes. Score range per resume: mean 0.00, largest 0.00.
